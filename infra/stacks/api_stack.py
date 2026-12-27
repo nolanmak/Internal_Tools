@@ -13,11 +13,7 @@ class ApiStack(Stack):
     """
 
     def __init__(
-        self,
-        scope: Construct,
-        construct_id: str,
-        resource_suffix: str = "",
-        **kwargs
+        self, scope: Construct, construct_id: str, resource_suffix: str = "", **kwargs
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
@@ -32,7 +28,12 @@ class ApiStack(Stack):
             default_cors_preflight_options=apigateway.CorsOptions(
                 allow_origins=apigateway.Cors.ALL_ORIGINS,
                 allow_methods=apigateway.Cors.ALL_METHODS,
-                allow_headers=["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key"],
+                allow_headers=[
+                    "Content-Type",
+                    "X-Amz-Date",
+                    "Authorization",
+                    "X-Api-Key",
+                ],
             ),
             deploy_options=apigateway.StageOptions(
                 stage_name="v1",
@@ -48,13 +49,13 @@ class ApiStack(Stack):
                 apigateway.IntegrationResponse(
                     status_code="200",
                     response_templates={
-                        "application/json": '{"message": "API Gateway ready for integration"}'
+                        "application/json": (
+                            '{"message": "API Gateway ready for integration"}'
+                        )
                     },
                 )
             ],
-            request_templates={
-                "application/json": '{"statusCode": 200}'
-            },
+            request_templates={"application/json": '{"statusCode": 200}'},
         )
 
         # Health check endpoint
@@ -62,9 +63,7 @@ class ApiStack(Stack):
         health.add_method(
             "GET",
             mock_integration,
-            method_responses=[
-                apigateway.MethodResponse(status_code="200")
-            ]
+            method_responses=[apigateway.MethodResponse(status_code="200")],
         )
 
         # Placeholder for future endpoints
@@ -72,9 +71,7 @@ class ApiStack(Stack):
         api_v1.add_method(
             "GET",
             mock_integration,
-            method_responses=[
-                apigateway.MethodResponse(status_code="200")
-            ]
+            method_responses=[apigateway.MethodResponse(status_code="200")],
         )
 
         # API Key for future use

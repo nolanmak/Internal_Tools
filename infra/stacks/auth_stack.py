@@ -15,11 +15,7 @@ class AuthStack(Stack):
     """
 
     def __init__(
-        self,
-        scope: Construct,
-        construct_id: str,
-        resource_suffix: str = "",
-        **kwargs
+        self, scope: Construct, construct_id: str, resource_suffix: str = "", **kwargs
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
@@ -30,24 +26,23 @@ class AuthStack(Stack):
             self,
             f"ShadowShareUserPool{resource_suffix}",
             user_pool_name=f"shadowshare-users{resource_suffix}",
-
             # Sign-in options
             sign_in_aliases=cognito.SignInAliases(
                 email=True,
                 username=True,
             ),
-
             # Self sign-up configuration
             self_sign_up_enabled=True,
             auto_verify=cognito.AutoVerifiedAttrs(email=True),
-
             # User verification
             user_verification=cognito.UserVerificationConfig(
                 email_subject="ShadowShare - Verify your email",
-                email_body="Thank you for signing up to ShadowShare! Your verification code is {####}",
+                email_body=(
+                    "Thank you for signing up to ShadowShare! "
+                    "Your verification code is {####}"
+                ),
                 email_style=cognito.VerificationEmailStyle.CODE,
             ),
-
             # Password policy
             password_policy=cognito.PasswordPolicy(
                 min_length=8,
@@ -56,19 +51,18 @@ class AuthStack(Stack):
                 require_digits=True,
                 require_symbols=False,
             ),
-
             # Standard attributes
             standard_attributes=cognito.StandardAttributes(
                 email=cognito.StandardAttribute(required=True, mutable=True),
                 given_name=cognito.StandardAttribute(required=False, mutable=True),
                 family_name=cognito.StandardAttribute(required=False, mutable=True),
             ),
-
             # Account recovery
             account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
-
             # Deletion protection for production
-            removal_policy=RemovalPolicy.DESTROY if resource_suffix else RemovalPolicy.RETAIN,
+            removal_policy=(
+                RemovalPolicy.DESTROY if resource_suffix else RemovalPolicy.RETAIN
+            ),
         )
 
         # Cognito User Pool Client (for web app)
@@ -77,7 +71,6 @@ class AuthStack(Stack):
             f"ShadowShareWebClient{resource_suffix}",
             user_pool=self.user_pool,
             user_pool_client_name=f"shadowshare-web-client{resource_suffix}",
-
             # OAuth settings
             auth_flows=cognito.AuthFlow(
                 user_password=True,
@@ -85,15 +78,12 @@ class AuthStack(Stack):
                 custom=False,
                 admin_user_password=True,
             ),
-
             # Token validity
             access_token_validity=Duration.hours(1),
             id_token_validity=Duration.hours(1),
             refresh_token_validity=Duration.days(30),
-
             # Prevent user existence errors for security
             prevent_user_existence_errors=True,
-
             # OAuth scopes
             o_auth=cognito.OAuthSettings(
                 flows=cognito.OAuthFlows(
@@ -118,7 +108,6 @@ class AuthStack(Stack):
                     # "https://yourdomain.com",
                 ],
             ),
-
             # Generate secret for server-side apps (optional)
             generate_secret=False,  # Set to True if using server-side authentication
         )
@@ -163,7 +152,8 @@ class AuthStack(Stack):
                                 "s3:GetObject",
                             ],
                             resources=[
-                                f"arn:aws:s3:::internal-tools-credentials{resource_suffix.lower()}/*"
+                                "arn:aws:s3:::internal-tools-credentials"
+                                f"{resource_suffix.lower()}/*"
                             ],
                         )
                     ]
@@ -187,7 +177,11 @@ class AuthStack(Stack):
             f"ShadowShareDomain{resource_suffix}",
             user_pool=self.user_pool,
             cognito_domain=cognito.CognitoDomainOptions(
-                domain_prefix=f"shadowshare{resource_suffix.lower()}" if resource_suffix else "shadowshare"
+                domain_prefix=(
+                    f"shadowshare{resource_suffix.lower()}"
+                    if resource_suffix
+                    else "shadowshare"
+                )
             ),
         )
 
@@ -223,6 +217,9 @@ class AuthStack(Stack):
         CfnOutput(
             self,
             f"CognitoHostedUIUrl{resource_suffix}",
-            value=f"https://{self.user_pool_domain.domain_name}.auth.{self.region}.amazoncognito.com",
+            value=(
+                f"https://{self.user_pool_domain.domain_name}"
+                f".auth.{self.region}.amazoncognito.com"
+            ),
             description=f"Cognito Hosted UI URL{resource_suffix}",
         )

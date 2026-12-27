@@ -21,27 +21,14 @@ env = Environment(
 env_name = os.environ.get("ENV", "production")
 
 # 1. Authentication Stack (Cognito User Pool)
-auth_stack = AuthStack(
-    app,
-    "InternalTools-AuthStack",
-    resource_suffix="",
-    env=env
-)
+auth_stack = AuthStack(app, "InternalTools-AuthStack", resource_suffix="", env=env)
 
 # 2. API Gateway Stack (Production only)
-api_stack = ApiStack(
-    app,
-    "InternalTools-ApiStack",
-    resource_suffix="",
-    env=env
-)
+api_stack = ApiStack(app, "InternalTools-ApiStack", resource_suffix="", env=env)
 
 # 3. Credential Sharing Stack (S3 bucket with 24-hour auto-delete)
 credential_sharing_stack = CredentialSharingStack(
-    app,
-    "InternalTools-CredentialSharingStack",
-    resource_suffix="",
-    env=env
+    app, "InternalTools-CredentialSharingStack", resource_suffix="", env=env
 )
 
 app.synth()

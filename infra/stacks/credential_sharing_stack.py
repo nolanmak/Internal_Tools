@@ -15,11 +15,7 @@ class CredentialSharingStack(Stack):
     """
 
     def __init__(
-        self,
-        scope: Construct,
-        construct_id: str,
-        resource_suffix: str = "",
-        **kwargs
+        self, scope: Construct, construct_id: str, resource_suffix: str = "", **kwargs
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
@@ -40,7 +36,9 @@ class CredentialSharingStack(Stack):
                     id="AutoDelete24Hours",
                     enabled=True,
                     expiration=Duration.days(1),  # Delete files after 1 day (24 hours)
-                    abort_incomplete_multipart_upload_after=Duration.days(1),  # Clean up incomplete uploads
+                    abort_incomplete_multipart_upload_after=Duration.days(
+                        1
+                    ),  # Clean up incomplete uploads
                 ),
             ],
             cors=[
@@ -52,14 +50,17 @@ class CredentialSharingStack(Stack):
                         s3.HttpMethods.DELETE,
                         s3.HttpMethods.HEAD,
                     ],
-                    allowed_origins=["*"],  # Restrict this in production to your domains
+                    allowed_origins=[
+                        "*"
+                    ],  # Restrict this in production to your domains
                     allowed_headers=["*"],
                     max_age=3000,
                 )
             ],
         )
 
-        # Note: S3 access logging can be configured later if needed via AWS Console or CloudFormation
+        # Note: S3 access logging can be configured later if needed via AWS Console
+        # or CloudFormation
 
         # Outputs for easy access to bucket information
         CfnOutput(
@@ -79,6 +80,9 @@ class CredentialSharingStack(Stack):
         CfnOutput(
             self,
             f"BucketPolicy{resource_suffix}",
-            value="Files uploaded to this bucket will be automatically deleted after 24 hours",
+            value=(
+                "Files uploaded to this bucket will be "
+                "automatically deleted after 24 hours"
+            ),
             description="Bucket retention policy",
         )
